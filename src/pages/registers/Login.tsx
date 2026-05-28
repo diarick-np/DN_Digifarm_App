@@ -1,7 +1,30 @@
 import { Link } from 'react-router-dom';
-import bgLogin from '../assets/farm_Login.jpg';
+import bgLogin from '../../assets/farm_Login.jpg';
+import { useState } from 'react';
+import { loginUser } from '../../services/register';
+import { useNavigate } from 'react-router-dom';
 
 const LoginPage = () => {
+    const [email, setEmail] = useState<string>('');
+    const [password, setPassword] = useState<string>('');
+    const navigate = useNavigate();
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        try {
+            const data = await loginUser(email, password);
+            if (data.data) {
+                localStorage.setItem('token', data.data);
+
+                navigate('/home');
+            }
+
+            localStorage.setItem('token', data.data);
+        } catch (error: any) {
+            alert(error.response?.data?.message || "Login Gagal");
+        }
+    };
+
     return (
         // Container utama: h-screen dan w-full memastikan memenuhi seluruh layar
         <div className="flex h-screen w-full font-sans bg-white overflow-hidden">
@@ -42,12 +65,15 @@ const LoginPage = () => {
                     </div>
 
                     {/* Form */}
-                    <form className="space-y-6">
+                    <form className="space-y-6" onSubmit={handleSubmit}>
                         <div>
                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
                             <input
                                 type="email"
                                 placeholder="nama@email.com"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
                                 className="mt-1 w-full px-4 py-3 bg-gray-50 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition text-black"
                             />
                         </div>
@@ -57,6 +83,9 @@ const LoginPage = () => {
                             <input
                                 type="password"
                                 placeholder="Masukkan password Anda"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
                                 className="mt-1 w-full px-4 py-3 bg-gray-50 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition text-black"
                             />
                         </div>
@@ -69,7 +98,7 @@ const LoginPage = () => {
                             <a href="#" className="text-blue-600 font-semibold hover:underline">Lupa Password?</a>
                         </div>
 
-                        <button className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition duration-300 shadow-lg active:scale-[0.98]">
+                        <button type="submit" className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition duration-300 shadow-lg active:scale-[0.98]">
                             Masuk
                         </button>
                     </form>
